@@ -31,7 +31,6 @@ final class CarPlayController: NSObject {
 
     func connect(_ interfaceController: CPInterfaceController) {
         self.interfaceController = interfaceController
-        buildRootTabBar()
         observeClientChanges()
         CPNowPlayingTemplate.shared.add(self)
         // Launched straight into CarPlay (phone window never opened)? Kick off the
@@ -39,7 +38,7 @@ final class CarPlayController: NSObject {
         if AppState.shared.phase == .loading {
             AppState.shared.restoreSession()
         }
-        reloadAll()
+        buildRootTabBar()
         startObservingPlayerState()
         AppLogger.shared.log("CarPlay connected", category: .ui)
     }
@@ -78,19 +77,20 @@ final class CarPlayController: NSObject {
     // MARK: - Root
 
     private func buildRootTabBar() {
-        let recent = CPListTemplate(title: L(.home_recently_played), sections: [])
+        let initial = [loadingSection()]
+        let recent = CPListTemplate(title: L(.home_recently_played), sections: initial)
         recent.tabTitle = L(.home_recently_played)
         recent.tabImage = UIImage(systemName: "clock")
 
-        let playlists = CPListTemplate(title: L(.tab_playlists), sections: [])
+        let playlists = CPListTemplate(title: L(.tab_playlists), sections: initial)
         playlists.tabTitle = L(.tab_playlists)
         playlists.tabImage = UIImage(systemName: "music.note.list")
 
-        let albums = CPListTemplate(title: L(.home_recently_added), sections: [])
+        let albums = CPListTemplate(title: L(.home_recently_added), sections: initial)
         albums.tabTitle = L(.home_recently_added)
         albums.tabImage = UIImage(systemName: "square.stack")
 
-        let artists = CPListTemplate(title: L(.home_artists), sections: [])
+        let artists = CPListTemplate(title: L(.home_artists), sections: initial)
         artists.tabTitle = L(.home_artists)
         artists.tabImage = UIImage(systemName: "music.mic")
 
@@ -100,7 +100,13 @@ final class CarPlayController: NSObject {
         artistsTemplate = artists
 
         let tabBar = CPTabBarTemplate(templates: [recent, playlists, albums, artists])
-        interfaceController?.setRootTemplate(tabBar, animated: false, completion: nil)
+        interfaceController?.setRootTemplate(tabBar, animated: false) { [weak self] success, error in
+            Task { @MainActor in
+                let errMsg = error?.localizedDescription ?? "none"
+                AppLogger.shared.log("CarPlay setRootTemplate: success=\(success), error=\(errMsg)", category: .ui)
+                self?.reloadAll()
+            }
+        }
     }
 
     // Refresh every root tab. Shows a sign-in / loading placeholder until the
