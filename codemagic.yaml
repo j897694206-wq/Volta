@@ -6,6 +6,85 @@ workflows:
     environment:
       xcode: latest
     scripts:
+      - name: Patch Hardcoded English UI to Chinese
+        script: |
+          python3 - <<'EOF'
+          import os, re
+
+          mapping = {
+              # 顶部菜单与设置页
+              "Servers": "服务器",
+              "Settings": "设置",
+              "Join Discord": "加入社区",
+              "Log Out": "退出登录",
+              "Menu Action": "菜单操作",
+              "Favorite / Love": "收藏 / 喜欢",
+              "Choose the existing favorite or love action, or rate songs and albums from 1 to 5 stars in their more menus.": "选择现有的收藏或喜欢操作，或在更多菜单中为歌曲和专辑打 1 到 5 星评分。",
+              "Connected to": "当前连接",
+              "Server URL": "服务器地址",
+              "Username": "用户名",
+              "Edit Connection": "编辑连接",
+              "Test Connection": "测试连接",
+              "Server Health & Speed Test": "服务器状态与测速",
+              "Preferred Server Wi-Fi": "首选服务器 Wi-Fi",
+              "PREFERRED SERVER WI-FI": "首选服务器 WI-FI",
+              "Edit Sections": "编辑板块",
+              "Made for You": "为你推荐",
+
+              # 统计页 (Stats)
+              "Stats": "统计",
+              "Listening": "收听",
+              "Library": "音乐库",
+              "All Time": "全部",
+              "Daily": "按日",
+              "Weekly": "按周",
+              "Monthly": "按月",
+              "Total Plays": "总播放次数",
+              "Listen Time": "收听时长",
+              "Unique Songs": "不重复歌曲",
+              "Unique Artists": "不重复艺人",
+              "Unique Albums": "不重复专辑",
+              "Sessions": "收听次数",
+              "Avg Track Length": "平均曲目时长",
+              "Longest Session": "最长单次收听",
+
+              # 存储页 (Storage)
+              "Open Volta Folder in Files": "在“文件”中打开 Volta 文件夹",
+              "Downloaded Music": "已下载音乐",
+              "Playback Cache": "播放缓存",
+              "Artwork Cache": "封面缓存",
+              "Live Artwork Cache": "动态封面缓存",
+              "Offline Artwork": "离线封面",
+              "Downloaded Lyrics": "已下载歌词",
+              "Listening History": "收听历史",
+              "API/Data Cache": "API / 数据缓存",
+              "Playlist/User Data": "播放列表 / 用户数据",
+              "Diagnostics": "诊断日志",
+              "Other App Data": "其他应用数据",
+              "Total": "总计",
+              "Clear Playback Cache": "清除播放缓存",
+          }
+
+          for root_dir in ["Sources/Volta/Views", "Sources/Volta/Components"]:
+              if not os.path.isdir(root_dir):
+                  continue
+              for dirpath, _, filenames in os.walk(root_dir):
+                  for fn in filenames:
+                      if not fn.endswith(".swift"):
+                          continue
+                      path = os.path.join(dirpath, fn)
+                      with open(path, "r", encoding="utf-8") as f:
+                          text = f.read()
+                      new_text = text
+                      for en, zh in mapping.items():
+                          pattern = r'(Text|Label|Button|Section|LabeledContent|NavigationLink|Picker|Toggle|Menu)\(\s*"' + re.escape(en) + r'"'
+                          new_text = re.sub(pattern, r'\1("' + zh + r'"', new_text)
+                          new_text = new_text.replace(f'.navigationTitle("{en}")', f'.navigationTitle("{zh}")')
+                      if new_text != text:
+                          with open(path, "w", encoding="utf-8") as f:
+                              f.write(new_text)
+          EOF
+
       - name: Build Volta App
         script: |
           xcodebuild -project Volta.xcodeproj \
@@ -17,12 +96,24 @@ workflows:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGNING_ALLOWED=NO \
             AD_HOC_CODE_SIGNING_ALLOWED=YES
-      - name: Fake-Sign and Package IPA
+
+      - name: Fake-Sign with CarPlay Entitlement and Package IPA
         script: |
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/Volta.app Payload/
-          # 给主程序及内部组件做 ad-hoc 假签名，防止巨魔打开闪退
-          codesign --force --deep --sign - Payload/Volta.app
+
+          find Payload/Volta.app -type d \( -name "*.framework" -o -name "*.appex" \) -print0 | xargs -0 -I {} codesign --force --sign - "{}"
+          find Payload/Volta.app -type f -name "*.dylib" -print0 | xargs -0 -I {} codesign --force --sign - "{}"
+
+          if [ -f Volta.entitlements ]; then
+            cp Volta.entitlements trollstore.entitlements
+          else
+            printf '<?xml version="1.0" encoding="UTF-8"?><!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd"><plist version="1.0"><dict/></plist>' > trollstore.entitlements
+          fi
+          /usr/libexec/PlistBuddy -c "Delete :com.apple.developer.carplay-audio" trollstore.entitlements 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :com.apple.developer.carplay-audio bool true" trollstore.entitlements
+
+          codesign --force --sign - --entitlements trollstore.entitlements Payload/Volta.app
           zip -r Volta-TrollStore.ipa Payload
     artifacts:
       - Volta-TrollStore.ipa
