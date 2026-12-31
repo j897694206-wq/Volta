@@ -1,5 +1,8 @@
 import Intents
 import UIKit
+#if canImport(CarPlay)
+import CarPlay
+#endif
 
 @MainActor
 final class VoltaAppDelegate: NSObject, UIApplicationDelegate {
@@ -13,6 +16,22 @@ final class VoltaAppDelegate: NSObject, UIApplicationDelegate {
         CrashHangReporter.shared.start()
         return true
     }
+
+    func application(
+        _ application: UIApplication,
+        configurationForConnecting connectingSceneSession: UISceneSession,
+        options: UIScene.ConnectionOptions
+    ) -> UISceneConfiguration {
+        #if canImport(CarPlay)
+        if connectingSceneSession.role == .carTemplateApplication {
+            let config = UISceneConfiguration(name: "CarPlay", sessionRole: connectingSceneSession.role)
+            config.delegateClass = CarPlaySceneDelegate.self
+            return config
+        }
+        #endif
+        return UISceneConfiguration(name: nil, sessionRole: connectingSceneSession.role)
+    }
+
 
     func application(_ application: UIApplication, handlerFor intent: INIntent) -> Any? {
         if intent is INPlayMediaIntent {
