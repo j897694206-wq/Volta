@@ -23,14 +23,15 @@ enum ModernLibrarySection: String, CaseIterable, Identifiable, Hashable {
     case artists
     case albums
     case songs
+    case favorites
     case downloaded
     case madeForYou
     case folders
 
     static let storageKey = "modernLibrarySections"
     static let downloadedStorageKey = "modernDownloadedLibrarySections"
-    static let defaults: [ModernLibrarySection] = [.artists, .albums, .songs]
-    static let downloadedDefaults: [ModernLibrarySection] = [.artists, .albums, .songs, .folders]
+    static let defaults: [ModernLibrarySection] = [.artists, .albums, .songs, .favorites]
+    static let downloadedDefaults: [ModernLibrarySection] = [.artists, .albums, .songs, .favorites, .folders]
 
     var id: String { rawValue }
 
@@ -40,8 +41,9 @@ enum ModernLibrarySection: String, CaseIterable, Identifiable, Hashable {
         case .artists: return L(.home_artists)
         case .albums: return L(.media_albums)
         case .songs: return L(.media_songs)
-        case .downloaded: return "Downloaded"
-        case .madeForYou: return "Made for You"
+        case .favorites: return "我的收藏"
+        case .downloaded: return "已下载"
+        case .madeForYou: return "为你推荐"
         case .folders: return L(.library_folders)
         }
     }
@@ -51,6 +53,7 @@ enum ModernLibrarySection: String, CaseIterable, Identifiable, Hashable {
         case .artists: return "music.mic"
         case .albums: return "square.stack"
         case .songs: return "music.note"
+        case .favorites: return "heart.fill"
         case .downloaded: return Symbols.downloaded
         case .madeForYou: return "person.crop.rectangle"
         case .folders: return "folder"
@@ -82,6 +85,7 @@ enum ModernLibraryCollection: String, Hashable {
     case artists
     case albums
     case songs
+    case favorites
     case downloads
 
     @MainActor
@@ -90,7 +94,8 @@ enum ModernLibraryCollection: String, Hashable {
         case .artists: return L(.home_artists)
         case .albums: return L(.media_albums)
         case .songs: return L(.media_songs)
-        case .downloads: return "Downloaded"
+        case .favorites: return "我的收藏"
+        case .downloads: return "已下载"
         }
     }
 }
@@ -483,7 +488,7 @@ struct ModernLibraryView: View {
             .padding(.bottom, 22)
 
         if !pinnedItems.isEmpty {
-            Text("Pinned")
+            Text("已置顶")
                 .font(.title2.bold())
                 .foregroundStyle(Theme.primaryText)
                 .padding(.horizontal, Theme.Layout.screenPadding)
@@ -514,7 +519,7 @@ struct ModernLibraryView: View {
         .padding(.horizontal, Theme.Layout.screenPadding)
 
         if !recentItems.isEmpty {
-            Text(isShowingDownloads ? "Recently Downloaded" : L(.home_recently_added))
+            Text(isShowingDownloads ? "最近下载" : L(.home_recently_added))
                 .font(.title2.bold())
                 .foregroundStyle(Theme.primaryText)
                 .padding(.horizontal, Theme.Layout.screenPadding)
@@ -535,11 +540,11 @@ struct ModernLibraryView: View {
             Button {
                 showSectionEditor = true
             } label: {
-                Label("Edit Sections", systemImage: "checklist")
+                Label("编辑板块", systemImage: "checklist")
             }
             if !isDownloadOnly {
                 Divider()
-                Picker("Library Source", selection: Binding(
+                Picker("音乐库来源", selection: Binding(
                     get: { vm.source },
                     set: { vm.setSource($0) }
                 )) {
@@ -725,6 +730,7 @@ struct ModernLibraryView: View {
         case .artists: return .artists
         case .albums: return .albums
         case .songs: return .songs
+        case .favorites: return .favorites
         case .downloaded: return .downloads
         case .madeForYou, .folders: return .albums
         }
@@ -867,14 +873,14 @@ private struct ModernLibrarySectionEditor: View {
                     }
                     .onMove(perform: move)
                 } footer: {
-                    Text("Choose sections shown in Library. Drag to change their order.")
+                    Text("选择音乐库中显示的板块，拖动可调整顺序。")
                 }
                 .listRowBackground(Theme.secondaryBackground)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
             .environment(\.editMode, .constant(.active))
-            .navigationTitle("Edit Sections")
+            .navigationTitle("编辑板块")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -978,7 +984,7 @@ private struct ModernLibraryCollectionView: View {
                     targetID: anchor(kind: "album", id: "section-\($0.label)")
                 )
             }
-        case .songs:
+        case .songs, .favorites:
             return songSections.compactMap {
                 guard let first = $0.items.first else { return nil }
                 return AlphabetJumpItem(label: $0.label, targetID: anchor(kind: "song", id: first.song.id))
@@ -1013,7 +1019,10 @@ private struct ModernLibraryCollectionView: View {
     }
 
     private var displayedSongs: [Song] {
-        vm.filteredSongs.sorted {
+        let base = collection == .favorites
+            ? vm.filteredSongs.filter { appState.audioPlayer.isStarred($0.id) || $0.starred != nil }
+            : vm.filteredSongs
+        return base.sorted {
             $0.title.localizedCaseInsensitiveCompare($1.title) == .orderedAscending
         }
     }
@@ -1052,7 +1061,7 @@ private struct ModernLibraryCollectionView: View {
         .modernLibrarySearchable(
             collection != .downloads,
             text: $vm.searchText,
-            prompt: "Search \(collection.title)"
+            prompt: "搜索\(collection.title)"
         )
         .toolbar {
             if collection == .downloads {
@@ -1096,7 +1105,7 @@ private struct ModernLibraryCollectionView: View {
                 artistList
             case .albums:
                 albumGrid
-            case .songs:
+            case .songs, .favorites:
                 songList
             case .downloads:
                 EmptyView()
@@ -1147,7 +1156,7 @@ private struct ModernLibraryCollectionView: View {
                         .padding(.bottom, 18)
                     }
                 }
-            case .artists, .albums, .songs:
+            case .artists, .albums, .songs, .favorites:
                 Button {
                     path.append(ModernLibraryDestination.collection(collection(for: section), .downloaded))
                 } label: {
@@ -1190,6 +1199,7 @@ private struct ModernLibraryCollectionView: View {
         case .artists: return .artists
         case .albums: return .albums
         case .songs: return .songs
+        case .favorites: return .favorites
         case .downloaded, .madeForYou, .folders: return .albums
         }
     }
