@@ -33,14 +33,14 @@ struct TrackPairingSettingsView: View {
         List {
             Section {
                 Toggle(isOn: $bypassAutoMixForPairings) {
-                    Label("Skip AutoMix for Pairings", systemImage: "speaker.slash")
+                    Label("配对曲目跳过 AutoMix", systemImage: "speaker.slash")
                 }
                 .tint(Theme.accent)
                 .onChangeCompat(of: bypassAutoMixForPairings) { _, _ in
                     appState.audioPlayer.setTransitionMode(appState.audioPlayer.transitionMode)
                 }
             } footer: {
-                Text("When AutoMix is on, paired tracks play as a direct handoff instead of being DJ-blended into each other.")
+                Text("开启 AutoMix 时，已配对的曲目会直接无缝衔接，不进行混音过渡。")
             }
 
             Section {
@@ -55,11 +55,11 @@ struct TrackPairingSettingsView: View {
                 Button {
                     addPairing()
                 } label: {
-                    Label("Add Track Pairing", systemImage: "link.badge.plus")
+                    Label("添加曲目配对", systemImage: "link.badge.plus")
                 }
                 .disabled(fromSong == nil || toSong == nil)
             } footer: {
-                Text("When the first song is queued, the second song is inserted immediately after it. Chains are supported by adding another pairing that starts with the second song.")
+                Text("播放第一首歌时，会自动将第二首歌插入紧随其后，支持多首串联。")
             }
 
             if let errorMessage {
@@ -69,7 +69,7 @@ struct TrackPairingSettingsView: View {
                 }
             }
 
-            Section("Track Pairings") {
+            Section("曲目配对") {
                 if store.pairings.isEmpty {
                     emptyState("No Track Pairings", systemImage: "link")
                         .listRowBackground(Theme.secondaryBackground)
@@ -80,7 +80,7 @@ struct TrackPairingSettingsView: View {
                             HStack(spacing: 8) {
                                 Image(systemName: "arrow.down")
                                     .foregroundStyle(Theme.secondaryText)
-                                Text("plays next")
+                                Text("紧随其后播放")
                                     .font(.caption)
                                     .foregroundStyle(Theme.secondaryText)
                             }
@@ -99,7 +99,7 @@ struct TrackPairingSettingsView: View {
                 }
             }
         }
-        .navigationTitle("Track Pairings")
+        .navigationTitle("曲目配对")
         .scrollContentBackground(.hidden)
         .background(Theme.background)
         .onAppear {
@@ -249,7 +249,7 @@ private struct TrackPairingSongPicker: View {
                 if isLoading {
                     HStack(spacing: 10) {
                         ProgressView()
-                        Text("Loading Library…")
+                        Text("正在加载音乐库…")
                             .foregroundStyle(Theme.secondaryText)
                     }
                     .frame(maxWidth: .infinity)

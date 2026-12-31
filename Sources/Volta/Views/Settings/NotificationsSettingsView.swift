@@ -11,7 +11,7 @@ extension SettingsView {
                 Button {
                     VoltaNotificationCenter.shared.postTestNotifications()
                 } label: {
-                    Label("Test All Notifications", systemImage: "bell.badge")
+                    Label("测试所有通知", systemImage: "bell.badge")
                 }
                 .foregroundStyle(Theme.primaryText)
 
@@ -26,7 +26,7 @@ extension SettingsView {
             } header: {
                 Text(sectionTitle(s))
             } footer: {
-                Text("Warnings and errors logged by the app show automatically. Use these buttons to preview every notification style.")
+                Text("应用记录的警告和错误会自动提示，可用下方按钮预览各类通知样式。")
             }
             .listRowBackground(Theme.secondaryBackground)
         }
@@ -43,16 +43,16 @@ struct NotificationSettingsView: View {
             List {
                 Section {
                     Toggle(isOn: $showWarningNotifications) {
-                        Label("Show Warning Notifications", systemImage: Symbols.warning)
+                        Label("显示警告通知", systemImage: Symbols.warning)
                     }
                     .tint(Theme.accent)
 
                     Toggle(isOn: $showOfflineErrorNotifications) {
-                        Label("Show Offline Error Notifications", systemImage: "wifi.slash")
+                        Label("显示离线错误通知", systemImage: "wifi.slash")
                     }
                     .tint(Theme.accent)
                 } footer: {
-                    Text("Warnings and offline error notifications stay hidden unless enabled. The app keeps logging them.")
+                    Text("关闭后将隐藏警告和离线错误弹窗，但仍会记录到日志中。")
                 }
                 .listRowBackground(Theme.secondaryBackground)
 
@@ -60,7 +60,7 @@ struct NotificationSettingsView: View {
                     Button {
                         VoltaNotificationCenter.shared.postTestNotifications()
                     } label: {
-                        Label("Preview All", systemImage: "bell.badge")
+                        Label("预览全部", systemImage: "bell.badge")
                     }
                     .foregroundStyle(Theme.primaryText)
 
@@ -73,14 +73,14 @@ struct NotificationSettingsView: View {
                         .foregroundStyle(Theme.primaryText)
                     }
                 } header: {
-                    Text("Previews")
+                    Text("样式预览")
                 }
                 .listRowBackground(Theme.secondaryBackground)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
         }
-        .navigationTitle("Notifications")
+        .navigationTitle("通知")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {

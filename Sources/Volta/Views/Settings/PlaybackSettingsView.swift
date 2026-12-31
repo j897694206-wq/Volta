@@ -123,7 +123,7 @@ extension SettingsView {
                 Group {
                     if #available(iOS 16.1, *) {
                         Toggle(isOn: $liveLyricsEnabled) {
-                            Label("Live Lyrics", systemImage: "quote.bubble")
+                            Label("锁屏滚动歌词", systemImage: "quote.bubble")
                         }
                         .tint(Theme.accent)
                         .onChangeCompat(of: liveLyricsEnabled) { _, enabled in
@@ -136,7 +136,7 @@ extension SettingsView {
         case .trackPairings:
             return AnyView(
                 SettingsDetailNavigationLink(.trackPairings) {
-                    Label("Track Pairings", systemImage: "link")
+                    Label("曲目配对", systemImage: "link")
                 }
                 .foregroundStyle(Theme.primaryText)
             )
@@ -145,8 +145,8 @@ extension SettingsView {
             return AnyView(
                 Group {
                     Picker(selection: $gaplessPlayback) {
-                        Text("Off").tag("off")
-                        Text("On").tag("on")
+                        Text("关闭").tag("off")
+                        Text("开启").tag("on")
                     } label: {
                         Label(L(.settings_gapless), systemImage: "music.note")
                     }
@@ -176,7 +176,7 @@ extension SettingsView {
         case .enhancedCaching:
             return AnyView(
                 Toggle(isOn: $enhancedPlaybackCaching) {
-                    Label("Enhanced Caching", systemImage: "bolt.horizontal.circle")
+                    Label("增强缓存", systemImage: "bolt.horizontal.circle")
                 }
                 .tint(Theme.accent)
                 .onChangeCompat(of: enhancedPlaybackCaching) { _, enabled in
@@ -224,7 +224,7 @@ extension SettingsView {
             EmptyView()
         case .crossfade:
             VStack(alignment: .leading, spacing: 8) {
-                LabeledContent("Crossfade Duration", value: "\(Int(crossfadeDurationSeconds))s")
+                LabeledContent("淡入淡出时长", value: "\(Int(crossfadeDurationSeconds))s")
                     .foregroundStyle(Theme.primaryText)
                 Slider(value: $crossfadeDurationSeconds, in: 1...12, step: 1)
                     .tint(Theme.accent)
@@ -253,9 +253,9 @@ extension SettingsView {
 
                 if rowVisible(s, ["volume normalization", "replaygain", "replay gain", "normalize", "loudness"]) {
                     Picker(selection: $replayGainMode) {
-                        Text("Off").tag("off")
-                        Text("Track").tag("track")
-                        Text("Album").tag("album")
+                        Text("关闭").tag("off")
+                        Text("单曲").tag("track")
+                        Text("专辑").tag("album")
                     } label: {
                         Label(L(.settings_volume_normalization), systemImage: "speaker.wave.2.fill")
                     }
@@ -280,10 +280,10 @@ extension SettingsView {
 
                     if spatialWidener && !monoAudio {
                         Picker(selection: $spatialWidenerMode) {
-                            Text("Enhanced").tag("enhanced")
-                            Text("Basic").tag("basic")
+                            Text("增强").tag("enhanced")
+                            Text("基础").tag("basic")
                         } label: {
-                            Label("Widening Mode", systemImage: "waveform")
+                            Label("声场扩展模式", systemImage: "waveform")
                         }
                         .tint(Theme.accent)
                         .onChangeCompat(of: spatialWidenerMode) { _, _ in
@@ -291,7 +291,7 @@ extension SettingsView {
                         }
 
                         VStack(alignment: .leading, spacing: 8) {
-                            LabeledContent("Width", value: "\(Int((spatialWidenerAmount * 100).rounded()))%")
+                            LabeledContent("宽度", value: "\(Int((spatialWidenerAmount * 100).rounded()))%")
                                 .foregroundStyle(Theme.primaryText)
                             Slider(value: $spatialWidenerAmount, in: 0...1.5, step: 0.05)
                                 .tint(Theme.accent)

@@ -10,43 +10,43 @@ extension SettingsView {
             Section {
                 if rowVisible(s, ["performance mode", "battery", "power save", "saver", "low power"]) {
                     SettingsDetailNavigationLink(.performanceMode) {
-                        Label("Performance Mode", systemImage: "bolt.badge.a")
+                        Label("性能模式", systemImage: "bolt.badge.a")
                     }
                     .foregroundStyle(Theme.primaryText)
                 }
 
                 if rowVisible(s, ["image loading", "images", "speed", "power", "threads", "fast", "conservative"]) {
                     Picker(selection: $imageLoadMode) {
-                        Text("Fast").tag("fast")
-                        Text("Balanced").tag("balanced")
-                        Text("Conservative").tag("conservative")
+                        Text("极速").tag("fast")
+                        Text("均衡").tag("balanced")
+                        Text("省电").tag("conservative")
                     } label: {
-                        Label("Image Loading", systemImage: "bolt.horizontal")
+                        Label("图片加载", systemImage: "bolt.horizontal")
                     }
                     .tint(Theme.accent)
                 }
 
                 if rowVisible(s, ["data caching", "cache", "aggressive", "memory"]) {
                     Picker(selection: $cacheMode) {
-                        Text("Aggressive").tag("aggressive")
-                        Text("Balanced").tag("balanced")
-                        Text("Light").tag("light")
+                        Text("激进").tag("aggressive")
+                        Text("均衡").tag("balanced")
+                        Text("轻量").tag("light")
                     } label: {
-                        Label("Data Caching", systemImage: "memorychip")
+                        Label("数据缓存", systemImage: "memorychip")
                     }
                     .tint(Theme.accent)
                 }
 
                 if rowVisible(s, ["prefetch artist images", "prefetch", "artist", "profile", "pictures"]) {
                     Toggle(isOn: $prefetchArtistImages) {
-                        Label("Prefetch Artist Images", systemImage: "person.crop.square.badge.camera")
+                        Label("预加载艺人图片", systemImage: "person.crop.square.badge.camera")
                     }
                     .tint(Theme.accent)
                 }
             } header: {
                 Text(sectionTitle(s))
             } footer: {
-                Text("Fast uses more connections and CPU for snappier loading; Conservative saves battery. Aggressive caching keeps more artwork in memory. Loading/caching changes apply on next launch.")
+                Text("极速模式加载更快但更耗电；省电模式更省续航。激进缓存会在内存中保留更多封面。修改后下次启动生效。")
             }
             .listRowBackground(Theme.secondaryBackground)
         }
@@ -67,7 +67,7 @@ struct PerformanceOverlaySettingsView: View {
             List {
                 Section {
                     Toggle(isOn: $overlayEnabled) {
-                        Label("Live Performance Overlay", systemImage: "chart.xyaxis.line")
+                        Label("实时性能浮窗", systemImage: "chart.xyaxis.line")
                     }
                     .tint(Theme.accent)
                 }
@@ -82,7 +82,7 @@ struct PerformanceOverlaySettingsView: View {
                     }
                     .padding(.vertical, 10)
                 } header: {
-                    Text("Preview")
+                    Text("预览")
                 }
                 .listRowBackground(Theme.secondaryBackground)
 
@@ -105,7 +105,7 @@ struct PerformanceOverlaySettingsView: View {
                         .tint(Theme.accent)
                     }
                 } header: {
-                    Text("Visible Items")
+                    Text("显示项")
                 }
                 .listRowBackground(Theme.secondaryBackground)
 
@@ -113,7 +113,7 @@ struct PerformanceOverlaySettingsView: View {
                     Button {
                         overlayItemsRaw = PerformanceOverlayConfiguration.defaultRaw
                     } label: {
-                        Label("Show All Items", systemImage: "checklist.checked")
+                        Label("显示全部", systemImage: "checklist.checked")
                     }
                     .foregroundStyle(Theme.primaryText)
 

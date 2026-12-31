@@ -8,7 +8,7 @@ extension SettingsView {
             Section {
                 SettingsDetailNavigationLink(.scrobbling) {
                     HStack {
-                        Label("Third-Party Scrobbling", systemImage: "antenna.radiowaves.left.and.right")
+                        Label("第三方听歌记录同步", systemImage: "antenna.radiowaves.left.and.right")
                         Spacer()
                         Text(scrobblingSummary)
                             .foregroundStyle(Theme.secondaryText)
@@ -18,7 +18,7 @@ extension SettingsView {
             } header: {
                 Text(s)
             } footer: {
-                Text("External scrobbling is additive. Volta still records local listening stats for the Stats tab.")
+                Text("第三方同步不影响本地统计，Volta 仍会在“统计”页记录本地听歌数据。")
             }
             .listRowBackground(Theme.secondaryBackground)
         }
@@ -56,7 +56,7 @@ struct ScrobblingSettingsView: View {
             Theme.background.ignoresSafeArea()
             List {
                 Section {
-                    Text("Volta records local play events before any external request is made, so the built-in Stats tab keeps working even if a scrobbling service is offline.")
+                    Text("即使外部同步服务离线，本地统计依然正常工作。")
                         .font(.footnote)
                         .foregroundStyle(Theme.secondaryText)
                 }
@@ -69,7 +69,7 @@ struct ScrobblingSettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
         }
-        .navigationTitle("Scrobbling")
+        .navigationTitle("听歌记录同步")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -87,27 +87,27 @@ struct ScrobblingSettingsView: View {
     private var lastFMSection: some View {
         Section {
             Toggle(isOn: $lastFMEnabled) {
-                Label("Enable Last.fm", systemImage: "record.circle")
+                Label("启用 Last.fm", systemImage: "record.circle")
             }
             .tint(Theme.accent)
 
-            TextField("API Key", text: $lastFMAPIKey)
+            TextField("API 密钥", text: $lastFMAPIKey)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
-            SecureField("Shared Secret", text: $lastFMSecret)
+            SecureField("共享密钥", text: $lastFMSecret)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
-            SecureField("Session Key", text: $lastFMSessionKey)
+            SecureField("会话密钥", text: $lastFMSessionKey)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
-            TextField("Username", text: $lastFMUsername)
+            TextField("用户名", text: $lastFMUsername)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
-            SecureField("Password for Session Key", text: $lastFMPassword)
+            SecureField("用于获取会话密钥的密码", text: $lastFMPassword)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
@@ -131,7 +131,7 @@ struct ScrobblingSettingsView: View {
         } header: {
             Text("Last.fm")
         } footer: {
-            Text("Use your Last.fm API account details. The password is only used to request a session key and is not stored.")
+            Text("填写你的 Last.fm API 信息，密码仅用于换取会话密钥，不会被保存。")
         }
         .listRowBackground(Theme.secondaryBackground)
     }
@@ -139,16 +139,16 @@ struct ScrobblingSettingsView: View {
     private var koitoSection: some View {
         Section {
             Toggle(isOn: $koitoEnabled) {
-                Label("Enable Koito", systemImage: "music.quarternote.3")
+                Label("启用 Koito", systemImage: "music.quarternote.3")
             }
             .tint(Theme.accent)
 
-            TextField("Koito URL", text: $koitoURL)
+            TextField("Koito 地址", text: $koitoURL)
                 .keyboardType(.URL)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
-            SecureField("API Key", text: $koitoToken)
+            SecureField("API 密钥", text: $koitoToken)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
@@ -182,7 +182,7 @@ struct ScrobblingSettingsView: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 
-            SecureField("API Key", text: $malojaKey)
+            SecureField("API 密钥", text: $malojaKey)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
 

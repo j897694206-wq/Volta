@@ -29,14 +29,14 @@ struct PlayerCustomizationSettingsView: View {
                     }
                     .onMove(perform: preferences.move)
                 } header: {
-                    Text("Player Controls")
+                    Text("播放器控制按钮")
                 } footer: {
                     Text("Drag to change the order. Keep at least \(PlayerControlPreferences.minimumVisibleControls) and up to \(PlayerControlPreferences.maximumVisibleControls) controls in the player.")
                 }
                 .listRowBackground(Theme.secondaryBackground)
 
                 if !preferences.hiddenActions.isEmpty {
-                    Section("Add Controls") {
+                    Section("添加控制按钮") {
                         ForEach(preferences.hiddenActions) { action in
                             Button {
                                 preferences.add(action)
@@ -53,13 +53,13 @@ struct PlayerCustomizationSettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
         }
-        .navigationTitle("Player Controls")
+        .navigationTitle("播放器控制按钮")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
             ToolbarItem(placement: .topBarLeading) { GlassBackButton() }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Restore") { preferences.reset() }
+                Button("恢复默认") { preferences.reset() }
                     .foregroundStyle(Theme.accent)
             }
             ToolbarItem(placement: .topBarTrailing) {

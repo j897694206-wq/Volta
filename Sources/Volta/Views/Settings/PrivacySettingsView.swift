@@ -10,7 +10,7 @@ extension SettingsView {
             } header: {
                 Text(sectionTitle(section))
             } footer: {
-                Text("Automatically sends anonymous technical crash diagnostics to help improve Volta. Reports may include the app version, device model, OS version, and crash stack trace. Music library contents, account information, server addresses, and credentials are not included.")
+                Text("自动发送匿名崩溃诊断信息以帮助改进 Volta，不包含音乐库内容、账号、服务器地址或密码。")
             }
             .listRowBackground(Theme.secondaryBackground)
         }
@@ -22,7 +22,7 @@ private struct AnonymousCrashReportingToggle: View {
 
     var body: some View {
         Toggle(isOn: $isEnabled) {
-            Label("Share Anonymous Crash Reports", systemImage: "exclamationmark.shield")
+            Label("共享匿名崩溃报告", systemImage: "exclamationmark.shield")
         }
         .tint(Theme.accent)
         .onChangeCompat(of: isEnabled) { _, enabled in

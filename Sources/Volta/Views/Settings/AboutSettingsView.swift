@@ -9,18 +9,18 @@ extension SettingsView {
         let s = "About"
         if sectionVisible(s, [["app", "version", "build", "volta", "developer", "ayo", "countervolts", "source code", "github", "repository"], ["support", "donate", "tip", "buy me a coffee", "coffee"], ["changelog", "changes", "commits", "history", "release notes", "git"], ["logs", "diagnostics"]]) {
             Section(sectionTitle(s)) {
-                LabeledContent("App", value: "Volta")
+                LabeledContent("应用", value: "Volta")
                     .foregroundStyle(Theme.primaryText)
-                LabeledContent("Developer", value: "ayo/countervolts")
+                LabeledContent("开发者", value: "ayo/countervolts")
                     .foregroundStyle(Theme.primaryText)
                 if let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String {
-                    LabeledContent("Version", value: version)
+                    LabeledContent("版本", value: version)
                         .foregroundStyle(Theme.primaryText)
                         .contentShape(Rectangle())
                         .onTapGesture { registerSecretDeveloperTap() }
                 }
                 if let build = Bundle.main.infoDictionary?["CFBundleVersion"] as? String {
-                    LabeledContent("Build", value: build)
+                    LabeledContent("构建号", value: build)
                         .foregroundStyle(Theme.primaryText)
                         .contentShape(Rectangle())
                         .onTapGesture { registerSecretDeveloperTap() }
@@ -29,7 +29,7 @@ extension SettingsView {
                     openURL(AboutSettingsData.sourceCodeURL)
                 } label: {
                     HStack {
-                        Label("Source Code", systemImage: "chevron.left.forwardslash.chevron.right")
+                        Label("源代码", systemImage: "chevron.left.forwardslash.chevron.right")
                         Spacer()
                         Text("GitHub")
                             .font(.caption)
@@ -42,7 +42,7 @@ extension SettingsView {
                     openURL(AboutSettingsData.supportURL)
                 } label: {
                     HStack {
-                        Label("Support Volta", systemImage: "heart.fill")
+                        Label("支持 Volta", systemImage: "heart.fill")
                         Spacer()
                         Text("Buy Me a Coffee")
                             .font(.caption)
@@ -52,12 +52,12 @@ extension SettingsView {
                 .foregroundStyle(Theme.primaryText)
 
                 SettingsDetailNavigationLink(.changelog) {
-                    Label("Changelog", systemImage: "clock.arrow.circlepath")
+                    Label("更新日志", systemImage: "clock.arrow.circlepath")
                 }
                 .foregroundStyle(Theme.primaryText)
 
                 SettingsDetailNavigationLink(.logs) {
-                    Label("Logs", systemImage: Symbols.logs)
+                    Label("日志", systemImage: Symbols.logs)
                 }
                 .foregroundStyle(Theme.primaryText)
             }
@@ -90,10 +90,10 @@ struct ChangelogSettingsView: View {
         ZStack {
             Theme.background.ignoresSafeArea()
             List {
-                Section("Commits") {
+                Section("提交记录") {
                     if isLoading && entries.isEmpty {
                         HStack {
-                            Label("Loading Changelog", systemImage: "arrow.down.circle")
+                            Label("正在加载更新日志", systemImage: "arrow.down.circle")
                             Spacer()
                             ProgressView()
                                 .controlSize(.small)
@@ -102,7 +102,7 @@ struct ChangelogSettingsView: View {
                         .foregroundStyle(Theme.primaryText)
                     } else if let errorMessage, entries.isEmpty {
                         VStack(alignment: .leading, spacing: 10) {
-                            Text("Could not load changelog")
+                            Text("无法加载更新日志")
                                 .foregroundStyle(Theme.primaryText)
                             Text(errorMessage)
                                 .font(.caption)
@@ -110,12 +110,12 @@ struct ChangelogSettingsView: View {
                             Button {
                                 Task { await loadChangelog(force: true) }
                             } label: {
-                                Label("Retry", systemImage: "arrow.clockwise")
+                                Label("重试", systemImage: "arrow.clockwise")
                             }
                             .foregroundStyle(Theme.primaryText)
                         }
                     } else if entries.isEmpty {
-                        Text("No commits found")
+                        Text("未找到提交记录")
                             .foregroundStyle(Theme.secondaryText)
                     } else {
                         ForEach(entries) { entry in
@@ -162,7 +162,7 @@ struct ChangelogSettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
         }
-        .navigationTitle("Changelog")
+        .navigationTitle("更新日志")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {

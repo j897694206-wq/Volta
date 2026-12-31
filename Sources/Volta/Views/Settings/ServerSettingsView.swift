@@ -9,23 +9,23 @@ extension SettingsView {
         if sectionVisible(s, [["connected to", "server url", "cellular url", "data", "wifi", "username", "edit connection", "test connection", "log out", "logout", "sign out"], ["server health & speed test", "speed test", "server health", "latency", "connection"]]) {
         Section(sectionTitle(s)) {
             if let server = appState.currentServer {
-                LabeledContent("Connected to", value: appState.activeServerURLString ?? server.urlString)
+                LabeledContent("当前已连接", value: appState.activeServerURLString ?? server.urlString)
                     .foregroundStyle(Theme.primaryText)
-                LabeledContent("Server URL", value: server.urlString)
+                LabeledContent("服务器地址", value: server.urlString)
                     .foregroundStyle(Theme.primaryText)
                 if let cell = server.cellularURLString, !cell.isEmpty {
-                    LabeledContent("Cellular URL", value: cell)
+                    LabeledContent("蜂窝网络地址", value: cell)
                         .foregroundStyle(Theme.primaryText)
                 }
                 if let cellularUsername = server.cellularUsername, !cellularUsername.isEmpty {
-                    LabeledContent("Cellular Username", value: cellularUsername)
+                    LabeledContent("蜂窝网络用户名", value: cellularUsername)
                         .foregroundStyle(Theme.primaryText)
                 }
-                LabeledContent("Username", value: server.username)
+                LabeledContent("用户名", value: server.username)
                     .foregroundStyle(Theme.primaryText)
 
                 SettingsDetailNavigationLink(.editConnection) {
-                    Label("Edit Connection", systemImage: Symbols.edit)
+                    Label("编辑连接", systemImage: Symbols.edit)
                 }
                 .foregroundStyle(Theme.primaryText)
             }
@@ -46,7 +46,7 @@ extension SettingsView {
                 }
             } label: {
                 HStack {
-                    Label("Test Connection", systemImage: "network")
+                    Label("测试连接", systemImage: "network")
                     Spacer()
                     if isTesting {
                         ProgressView().controlSize(.small).tint(Theme.accent)
@@ -61,7 +61,7 @@ extension SettingsView {
 
             if rowVisible(s, ["server health & speed test", "speed test", "server health", "latency", "connection"]) {
                 SettingsDetailNavigationLink(.serverInfo) {
-                    Label("Server Health & Speed Test", systemImage: "speedometer")
+                    Label("服务器健康与测速", systemImage: "speedometer")
                 }
                 .foregroundStyle(Theme.primaryText)
             }
@@ -69,14 +69,14 @@ extension SettingsView {
             Button(role: .destructive) {
                 showLogoutAlert = true
             } label: {
-                Label("Log Out", systemImage: "rectangle.portrait.and.arrow.right")
+                Label("退出登录", systemImage: "rectangle.portrait.and.arrow.right")
             }
         }
         .listRowBackground(Theme.secondaryBackground)
 
         Section {
             if let currentSSID = networkMonitor.currentSSID {
-                LabeledContent("Current Wi-Fi", value: currentSSID)
+                LabeledContent("当前 Wi-Fi", value: currentSSID)
                     .foregroundStyle(Theme.primaryText)
             }
 
@@ -84,7 +84,7 @@ extension SettingsView {
                 addCurrentWiFiSSID()
             } label: {
                 HStack {
-                    Label("Use Main Server on This Wi-Fi", systemImage: "wifi.badge.checkmark")
+                    Label("在此 Wi-Fi 下使用主服务器", systemImage: "wifi.badge.checkmark")
                     Spacer()
                     if isReadingCurrentSSID {
                         ProgressView().controlSize(.small).tint(Theme.accent)
@@ -98,7 +98,7 @@ extension SettingsView {
             )
 
             if allowedWiFiLoginSSIDs.isEmpty {
-                Text("The main server is used on Wi-Fi, and the alternate connection is used on cellular.")
+                Text("连 Wi-Fi 时使用主服务器，用流量时自动切换备用连接。")
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
             } else {
@@ -123,9 +123,9 @@ extension SettingsView {
                     .foregroundStyle(Theme.secondaryText)
             }
         } header: {
-            Text("Preferred Server Wi-Fi")
+            Text("优先使用主服务器的 Wi-Fi")
         } footer: {
-            Text("When this list has entries, Volta uses the main server only on these exact Wi-Fi networks. On cellular, other Wi-Fi networks, or when the Wi-Fi name is unavailable, it uses the alternate connection. Reading the Wi-Fi name requires Location permission.")
+            Text("添加 Wi-Fi 名称后，仅在连接这些 Wi-Fi 时走主服务器（如家庭内网），其他网络自动走备用外网地址。读取 Wi-Fi 名称需授予定位权限。")
         }
         .listRowBackground(Theme.secondaryBackground)
         }
@@ -176,14 +176,14 @@ struct EditConnectionView: View {
             Theme.background.ignoresSafeArea()
             Form {
                 Section {
-                    TextField("Server URL", text: $serverURL)
+                    TextField("服务器地址", text: $serverURL)
                         .keyboardType(.URL)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
-                    TextField("Username", text: $username)
+                    TextField("用户名", text: $username)
                         .autocorrectionDisabled()
                         .textInputAutocapitalization(.never)
-                    SecureField("Password", text: $password)
+                    SecureField("密码", text: $password)
                 } header: {
                     Text("Connection Details")
                 } footer: {
@@ -201,7 +201,7 @@ struct EditConnectionView: View {
                     }
                     .tint(Theme.accent)
                     if useSeparateCellularLogin {
-                        TextField("Cellular Username", text: $cellularUsername)
+                        TextField("蜂窝网络用户名", text: $cellularUsername)
                             .autocorrectionDisabled()
                             .textInputAutocapitalization(.never)
                         SecureField("Cellular Password", text: $cellularPassword)
@@ -223,7 +223,7 @@ struct EditConnectionView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
         }
-        .navigationTitle("Edit Connection")
+        .navigationTitle("编辑连接")
         .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden(true)
         .toolbar {
@@ -235,7 +235,7 @@ struct EditConnectionView: View {
                     if isSaving {
                         ProgressView().controlSize(.small).tint(Theme.accent)
                     } else {
-                        Text("Save").foregroundStyle(Theme.accent).fontWeight(.semibold)
+                        Text("保存").foregroundStyle(Theme.accent).fontWeight(.semibold)
                     }
                 }
                 .disabled(isSaving || serverURL.trimmingCharacters(in: .whitespaces).isEmpty || username.trimmingCharacters(in: .whitespaces).isEmpty)

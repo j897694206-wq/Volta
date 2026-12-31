@@ -73,7 +73,7 @@ extension SettingsView {
             Section {
                 if rowVisible(s, ["wi-fi quality", "wifi", "streaming", "quality", "bitrate"]) {
                     Picker(selection: $streamingBitrate) {
-                        Text("Original").tag(0)
+                        Text("原始音质").tag(0)
                         Text("320 kbps").tag(320)
                         Text("256 kbps").tag(256)
                         Text("192 kbps").tag(192)
@@ -86,7 +86,7 @@ extension SettingsView {
 
                 if rowVisible(s, ["cellular quality", "cellular", "mobile", "data"]) {
                     Picker(selection: $streamingBitrateCell) {
-                        Text("Same as Wi-Fi").tag(0)
+                        Text("与 Wi-Fi 相同").tag(0)
                         Text("320 kbps").tag(320)
                         Text("256 kbps").tag(256)
                         Text("192 kbps").tag(192)
@@ -103,7 +103,7 @@ extension SettingsView {
                         LabeledContent {
                             Text(transcodeSummary).foregroundStyle(Theme.secondaryText)
                         } label: {
-                            Label("Transcode", systemImage: "arrow.triangle.2.circlepath")
+                            Label("转码设置", systemImage: "arrow.triangle.2.circlepath")
                         }
                     }
                     .foregroundStyle(Theme.primaryText)
@@ -112,7 +112,7 @@ extension SettingsView {
             } header: {
                 Text(sectionTitle(s))
             } footer: {
-                Text("Cellular quality applies when not on Wi-Fi. Transcode targets require server support. Download controls now live in Download Manager.")
+                Text("非 Wi-Fi 环境下使用蜂窝音质。转码需要服务器支持。下载管理已移至“下载管理”页面。")
             }
             .listRowBackground(Theme.secondaryBackground)
         }
@@ -126,7 +126,7 @@ extension SettingsView {
         if sectionVisible(s, [["download manager", "active downloads", "queued downloads", "downloaded tracks", "downloaded albums", "lyrics", "artwork", "playback cache", "enhanced caching", "prefetch", "artwork cache", "app data", "total", "clear playback cache", "clear artwork", "cache", "storage"]]) {
         Section {
             if appState.isLocalMode {
-                Text("Local Files is already stored on this device. Downloading and downloaded-storage controls are unavailable for this library.")
+                Text("本地文件已存储在此设备上，无需下载管理。")
                     .font(.caption)
                     .foregroundStyle(Theme.secondaryText)
             }
@@ -144,7 +144,7 @@ extension SettingsView {
                 }
             }
 
-            Picker("Download Location", selection: $selectedDownloadStorage) {
+            Picker("下载保存位置", selection: $selectedDownloadStorage) {
                 Text("Private Storage").tag(DownloadStorageLocation.privateStorage)
                 Text("Files App").tag(DownloadStorageLocation.filesApp)
             }
@@ -218,7 +218,7 @@ extension SettingsView {
             Button(role: .destructive) {
                 showClearArtworkAlert = true
             } label: {
-                Label("Clear Artwork Cache", systemImage: "photo.stack")
+                Label("清除封面缓存", systemImage: "photo.stack")
             }
             Button(role: .destructive) {
                 showClearLiveArtworkAlert = true
@@ -371,7 +371,7 @@ extension SettingsView {
     private var lyricsDownloadRow: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 12) {
-                Label("Download All Lyrics", systemImage: "quote.bubble")
+                Label("下载全部歌词", systemImage: "quote.bubble")
                     .foregroundStyle(Theme.primaryText)
                 Spacer()
                 if lyricsDownloader.isRunning {

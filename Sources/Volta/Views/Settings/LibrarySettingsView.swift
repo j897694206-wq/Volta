@@ -44,7 +44,7 @@ private struct LibraryDesignSettingsRow: View {
     @AppStorage(LibraryDesign.storageKey) private var designRaw = ""
 
     var body: some View {
-        Picker("Library Design", selection: $designRaw) {
+        Picker("音乐库样式", selection: $designRaw) {
             ForEach(LibraryDesign.allCases) { design in
                 Text(design.settingsLabel).tag(design.rawValue)
             }
@@ -58,16 +58,16 @@ private struct RatingModeSettingsRow: View {
 
     var body: some View {
         Section {
-            Picker("Menu Action", selection: $modeRaw) {
+            Picker("菜单快捷操作", selection: $modeRaw) {
                 ForEach(RatingMode.allCases) { mode in
                     Text(mode.settingsLabel).tag(mode.rawValue)
                 }
             }
             .tint(Theme.accent)
         } header: {
-            Text("Ratings")
+            Text("星级评分")
         } footer: {
-            Text("Choose the existing favorite or love action, or rate songs and albums from 1 to 5 stars in their more menus.")
+            Text("选择默认的收藏/喜欢操作，或在更多菜单中对歌曲和专辑进行 1 到 5 星评分。")
         }
     }
 }

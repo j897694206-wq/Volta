@@ -118,7 +118,7 @@ extension SettingsView {
                         .tint(Theme.accent)
                     } else {
                         LabeledContent {
-                            Text("Unavailable on iOS 16")
+                            Text("iOS 16 不支持")
                                 .foregroundStyle(Theme.secondaryText)
                         } label: {
                             Label(L(.appearance_live_artwork), systemImage: "sparkles.rectangle.stack")
@@ -158,7 +158,7 @@ extension SettingsView {
                     NavigationLink {
                         PlayerCustomizationSettingsView()
                     } label: {
-                        Label("Player Controls", systemImage: "slider.horizontal.3")
+                        Label("播放器控制按钮", systemImage: "slider.horizontal.3")
                     }
                     .foregroundStyle(Theme.primaryText)
                 }

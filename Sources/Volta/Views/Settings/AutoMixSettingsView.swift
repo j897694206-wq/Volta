@@ -24,18 +24,18 @@ struct AutoMixSettingsView: View {
                     }
                     .tint(Theme.accent)
                 } header: {
-                    Text("Transition")
+                    Text("切歌过渡")
                 } footer: {
-                    Text("Crossfade uses a fixed overlap. AutoMix analyzes each pair and chooses gapless handoff, silence trim, adaptive fade, beat or phrase mix, or a tight cut.")
+                    Text("淡入淡出使用固定重叠时长。AutoMix 会分析前后两首歌曲，自动选择无缝衔接、静音裁剪、自适应渐变或节拍混音。")
                 }
                 .listRowBackground(Theme.secondaryBackground)
 
                 if audio.transitionMode == .automix {
                     Section {
-                        Picker("AutoMix Style", selection: $automixStyle) {
-                            Text("Tight").tag(AutoMixStyle.tight.rawValue)
-                            Text("Balanced").tag(AutoMixStyle.balanced.rawValue)
-                            Text("Wide").tag(AutoMixStyle.wide.rawValue)
+                        Picker("AutoMix 风格", selection: $automixStyle) {
+                            Text("紧凑").tag(AutoMixStyle.tight.rawValue)
+                            Text("均衡").tag(AutoMixStyle.balanced.rawValue)
+                            Text("舒缓").tag(AutoMixStyle.wide.rawValue)
                         }
                         .tint(Theme.accent)
                         .onChangeCompat(of: automixStyle) { _, _ in
@@ -44,7 +44,7 @@ struct AutoMixSettingsView: View {
 
                         VStack(alignment: .leading, spacing: 8) {
                             LabeledContent(
-                                "Minimum End Lead",
+                                "结尾保留时长",
                                 value: "\(Int(minimumEndLead.rounded()))s"
                             )
                             Slider(value: $minimumEndLead, in: 4...20, step: 1)
@@ -54,25 +54,25 @@ struct AutoMixSettingsView: View {
                             audio.setTransitionMode(.automix)
                         }
                     } footer: {
-                        Text("Minimum End Lead controls how much audible outro should remain when AutoMix tries to start. Style never overrides confidence safety.")
+                        Text("控制 AutoMix 触发混音前歌曲结尾至少保留多少可听时长。")
                     }
                     .listRowBackground(Theme.secondaryBackground)
                 }
 
                 Section {
                     SettingsDetailNavigationLink(.autoMixPreview) {
-                        Label("Preview & Diagnostics", systemImage: "waveform.badge.magnifyingglass")
+                        Label("预览与诊断", systemImage: "waveform.badge.magnifyingglass")
                     }
                 } footer: {
-                    Text("Analyze a real pair with the same cache, normalized models, planner, gain envelopes, and media-time scheduling used during playback.")
+                    Text("使用与实际播放相同的分析与调度引擎测试两首歌曲的混音效果。")
                 }
                 .listRowBackground(Theme.secondaryBackground)
 
                 Section {
-                    Label("Analysis stays on this device", systemImage: "lock.shield")
+                    Label("分析仅在本机进行", systemImage: "lock.shield")
                         .foregroundStyle(Theme.primaryText)
                 } footer: {
-                    Text("Tempo comes from decoded audio. BPM tags are optional hints. Results are versioned and cached locally; no audio or analysis is uploaded.")
+                    Text("节奏直接从解码音频计算，结果缓存在本地，不会上传任何音频或数据。")
                 }
                 .listRowBackground(Theme.secondaryBackground)
             }

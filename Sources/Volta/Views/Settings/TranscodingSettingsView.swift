@@ -17,7 +17,7 @@ struct TranscodingSettingsView: View {
             List {
                 Section {
                     Toggle(isOn: $transcodingEnabled) {
-                        Label("Transcoding", systemImage: "arrow.triangle.2.circlepath")
+                        Label("转码", systemImage: "arrow.triangle.2.circlepath")
                     }
                     .tint(Theme.accent)
 
@@ -26,38 +26,38 @@ struct TranscodingSettingsView: View {
                             Text(mode.label).tag(mode)
                         }
                     } label: {
-                        Label("Mode", systemImage: "slider.horizontal.2.square")
+                        Label("模式", systemImage: "slider.horizontal.2.square")
                     }
                     .pickerStyle(.segmented)
                     .disabled(!transcodingEnabled)
 
                     Toggle(isOn: $cellularOnly) {
-                        Label("Only on Cellular", systemImage: "antenna.radiowaves.left.and.right")
+                        Label("仅在蜂窝网络下转码", systemImage: "antenna.radiowaves.left.and.right")
                     }
                     .tint(Theme.accent)
                     .disabled(!transcodingEnabled)
                 } header: {
-                    Text("Mode")
+                    Text("模式")
                 } footer: {
-                    Text("Simple keeps the original Volta behavior. Advanced lets you choose target codecs by source file type. Only on Cellular asks the connected server to transcode only while Volta is on cellular data.")
+                    Text("简单模式沿用默认策略；高级模式可按源文件格式指定目标编码。开启“仅在蜂窝网络下转码”后，仅在使用流量时请求服务器转码。")
                 }
                 .listRowBackground(Theme.secondaryBackground)
 
                 Section {
                     Picker(selection: $fallbackFormat) {
-                        Text("Automatic").tag("raw")
+                        Text("自动").tag("raw")
                         Text("MP3").tag("mp3")
                         Text("AAC").tag("aac")
                         Text("Opus").tag("opus")
                     } label: {
-                        Label("Default Target", systemImage: "arrow.triangle.2.circlepath")
+                        Label("默认目标格式", systemImage: "arrow.triangle.2.circlepath")
                     }
                     .tint(Theme.accent)
                     .disabled(!transcodingEnabled)
                 } header: {
-                    Text("Simple")
+                    Text("简单")
                 } footer: {
-                    Text("Simple uses Wi-Fi, cellular, and download quality limits. Automatic lets the server choose the codec when a quality limit requires transcoding.")
+                    Text("简单模式根据 Wi-Fi、蜂窝和下载音质限制自动转码；选“自动”时由服务器决定编码格式。")
                 }
                 .listRowBackground(Theme.secondaryBackground)
 
@@ -68,12 +68,12 @@ struct TranscodingSettingsView: View {
                                 Text("\(bitrate) kbps").tag(bitrate)
                             }
                         } label: {
-                            Label("Rule Bitrate", systemImage: "speedometer")
+                            Label("规则比特率", systemImage: "speedometer")
                         }
                         .tint(Theme.accent)
                         .disabled(!transcodingEnabled)
                     } header: {
-                        Text("Advanced")
+                        Text("高级")
                     } footer: {
                         Text("Codec rules use this bitrate when Wi-Fi or download quality is set to Original.")
                     }
@@ -123,7 +123,7 @@ struct TranscodingSettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.background)
         }
-        .navigationTitle("Transcode")
+        .navigationTitle("转码设置")
         .navigationBarTitleDisplayMode(.inline)
         .preferredColorScheme(Theme.colorScheme)
         .onAppear {

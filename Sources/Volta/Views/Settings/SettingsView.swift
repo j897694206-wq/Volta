@@ -439,14 +439,14 @@ struct SettingsView: View {
                 restoreSettingsBackup(result)
             }
             .confirmationDialog("Transfer Downloaded Data", isPresented: $showStorageTransferMethod, titleVisibility: .visible) {
-                Button("Move") { transferDownloadedData(method: .move) }
-                Button("Copy, then delete original") { transferDownloadedData(method: .copyThenDelete) }
-                Button("Cancel", role: .cancel) {}
+                Button("移动") { transferDownloadedData(method: .move) }
+                Button("复制后删除原文件") { transferDownloadedData(method: .copyThenDelete) }
+                Button("取消", role: .cancel) {}
             } message: {
                 Text(storageTransferMessage)
             }
             .alert("Storage Transfer Stopped", isPresented: $showStorageTransferError) {
-                Button("OK", role: .cancel) { storageManager.clearError() }
+                Button("确定", role: .cancel) { storageManager.clearError() }
             } message: {
                 Text(storageManager.errorMessage ?? "Unknown error")
             }
@@ -494,38 +494,38 @@ struct SettingsView: View {
             .alert("Clear Downloads", isPresented: $showClearCacheAlert) {
                 Button(L(.action_clear), role: .destructive) { clearDownloads() }
                 Button(L(.action_cancel), role: .cancel) {}
-            } message: { Text("This removes all downloaded tracks. They can be re-downloaded.") }
+            } message: { Text("将移除所有已下载曲目，之后可重新下载。") }
             .alert("Clear Artwork Cache", isPresented: $showClearArtworkAlert) {
                 Button(L(.action_clear), role: .destructive) { clearArtworkCache() }
                 Button(L(.action_cancel), role: .cancel) {}
-            } message: { Text("Removes only disposable static artwork. Downloaded offline artwork stays available.") }
+            } message: { Text("仅清除临时静态封面缓存，已下载的离线封面不受影响。") }
             .alert("Clear Live Artwork Cache", isPresented: $showClearLiveArtworkAlert) {
                 Button(L(.action_clear), role: .destructive) { clearLiveArtworkCache() }
                 Button(L(.action_cancel), role: .cancel) {}
-            } message: { Text("Removes disposable animated-artwork sources, frames, and videos. Downloaded animated artwork stays available.") }
+            } message: { Text("仅清除临时动态封面缓存，已下载的动态封面不受影响。") }
             .alert("Clear API/Data Cache", isPresented: $showClearAPIDataAlert) {
                 Button(L(.action_clear), role: .destructive) { clearAPIDataCache() }
                 Button(L(.action_cancel), role: .cancel) {}
-            } message: { Text("Removes cached API responses. They will be fetched again when connected.") }
+            } message: { Text("清除已缓存的接口数据，联网后将重新获取。") }
             .alert("Clear Offline Artwork", isPresented: $showClearLocalArtworkAlert) {
                 Button(L(.action_delete), role: .destructive) { clearLocalArtworkLibrary() }
                 Button(L(.action_cancel), role: .cancel) {}
-            } message: { Text("Removes downloaded album covers, artist photos, and pinned animated artwork. Downloaded music remains.") }
+            } message: { Text("移除已下载的专辑封面、艺人头像和动态封面，已下载的音乐不受影响。") }
             .alert("Clear Listening Stats?", isPresented: $showClearPlayEventsFirstAlert) {
                 Button(L(.action_continue), role: .destructive) { showClearPlayEventsSecondAlert = true }
                 Button(L(.action_cancel), role: .cancel) {}
-            } message: { Text("This will clear all logged play events and reset local listening stats. This cannot be undone.") }
+            } message: { Text("将清空所有本地播放记录并重置听歌统计，此操作无法撤销。") }
             .alert("Really Clear All Stats?", isPresented: $showClearPlayEventsSecondAlert) {
-                Button("Clear Everything", role: .destructive) { clearPlayEvents() }
+                Button("全部清空", role: .destructive) { clearPlayEvents() }
                 Button(L(.action_cancel), role: .cancel) {}
-            } message: { Text("Be very sure: every local play event will be permanently removed and your stats cannot be recovered.") }
+            } message: { Text("请再次确认：所有本地播放记录将被永久删除且无法恢复。") }
             .alert("Clear All Logs", isPresented: $showClearLogsAlert) {
                 Button(L(.action_clear), role: .destructive) {
                     AppLogger.shared.clearAll()
                     VoltaNotificationCenter.shared.post(L(.notif_logs_cleared), tone: .success)
                 }
                 Button(L(.action_cancel), role: .cancel) {}
-            } message: { Text("All log entries will be permanently removed.") }
+            } message: { Text("所有日志记录将被永久删除。") }
             .alert("Log Out", isPresented: $showLogoutAlert) {
                 Button(L(.action_logout), role: .destructive) { appState.logout() }
                 Button(L(.action_cancel), role: .cancel) {}

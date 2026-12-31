@@ -10,7 +10,7 @@ extension SettingsView {
         if sectionVisible(s, [["settings backup", "settings", "backup", "restore", "export", "import"], ["playlist backup", "playlist", "deleted", "restore", "auto", "json"]]) {
             Section {
                 Toggle(isOn: $autoPlaylistBackupEnabled) {
-                    Label("Auto Playlist Backups", systemImage: "clock.arrow.circlepath")
+                    Label("自动备份播放列表", systemImage: "clock.arrow.circlepath")
                 }
                 .tint(Theme.accent)
 
@@ -18,7 +18,7 @@ extension SettingsView {
                     refreshPlaylistBackups()
                 } label: {
                     HStack {
-                        Label("Update Playlist Backups", systemImage: "arrow.clockwise")
+                        Label("立即更新播放列表备份", systemImage: "arrow.clockwise")
                         Spacer()
                         if isRefreshingPlaylistBackups {
                             ProgressView().controlSize(.small).tint(Theme.accent)
@@ -29,11 +29,11 @@ extension SettingsView {
                 .disabled(!autoPlaylistBackupEnabled || isRefreshingPlaylistBackups || appState.client == nil)
 
                 if !hasLoadedPlaylistBackups {
-                    Text("Loading playlist backups...")
+                    Text("正在加载播放列表备份...")
                         .font(.caption)
                         .foregroundStyle(Theme.secondaryText)
                 } else if deletedPlaylistBackups.isEmpty {
-                    Text("No deleted playlist backups")
+                    Text("没有已删除的播放列表备份")
                         .font(.caption)
                         .foregroundStyle(Theme.secondaryText)
                 } else {
@@ -87,7 +87,7 @@ extension SettingsView {
                     exportSettingsBackup()
                 } label: {
                     HStack {
-                        Label("Export Settings Backup", systemImage: "square.and.arrow.up")
+                        Label("导出设置备份", systemImage: "square.and.arrow.up")
                         Spacer()
                         if isExportingSettings {
                             ProgressView().controlSize(.small).tint(Theme.accent)
@@ -100,7 +100,7 @@ extension SettingsView {
                 Button {
                     showSettingsImporter = true
                 } label: {
-                    Label("Restore Settings Backup", systemImage: "arrow.down.doc")
+                    Label("恢复设置备份", systemImage: "arrow.down.doc")
                 }
                 .foregroundStyle(Theme.primaryText)
 
@@ -114,7 +114,7 @@ extension SettingsView {
                     exportPlaylists()
                 } label: {
                     HStack {
-                        Label("Export Playlists", systemImage: "square.and.arrow.up.on.square")
+                        Label("导出播放列表", systemImage: "square.and.arrow.up.on.square")
                         Spacer()
                         if isExportingPlaylists {
                             ProgressView().controlSize(.small).tint(Theme.accent)
@@ -128,7 +128,7 @@ extension SettingsView {
                     showPlaylistImporter = true
                 } label: {
                     HStack {
-                        Label("Import Playlists", systemImage: "square.and.arrow.down.on.square")
+                        Label("导入播放列表", systemImage: "square.and.arrow.down.on.square")
                         Spacer()
                         if isImportingPlaylists {
                             ProgressView().controlSize(.small).tint(Theme.accent)
@@ -153,7 +153,7 @@ extension SettingsView {
             } header: {
                 Text(sectionTitle(s))
             } footer: {
-                Text("Playlist backups are kept as local JSON and refresh after playlist edits. Exports carry track metadata so they can restore to another server; existing playlist names are skipped, and unmatched tracks are reported. Settings backups include app preferences and smart playlists. Server passwords stay in Keychain and are not exported.")
+                Text("播放列表备份以本地 JSON 保存并在编辑后自动更新。导出包含曲目信息，可恢复到其他服务器。设置备份包含应用偏好与智能播放列表，服务器密码保存在钥匙串中不会被导出。")
             }
             .listRowBackground(Theme.secondaryBackground)
         }
