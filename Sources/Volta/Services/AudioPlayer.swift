@@ -367,6 +367,7 @@ final class AudioPlayer: ObservableObject {
     private let sessionAutosaveInterval: TimeInterval = 5
     private let maxSavedSessionQueueCount = 100
     private var currentSongStartedAt: Date?
+    private var currentLockScreenLyric: String?
 
     @Published private(set) var autoplayArtistName: String?
     @Published private(set) var autoplayArtistId: String?
@@ -906,6 +907,7 @@ final class AudioPlayer: ObservableObject {
         gaplessRetryCount = 0
         isPlaying = false
         hasActivePlaybackSession = false
+        currentLockScreenLyric = nil
         currentSong = nil
         currentSongStartedAt = nil
         currentArtwork = nil
@@ -1202,6 +1204,7 @@ final class AudioPlayer: ObservableObject {
         currentAnimatedArtwork = nil
         currentLiveArtwork = nil
         hasActivePlaybackSession = true
+        currentLockScreenLyric = nil
         currentSong = song
         isPlaying = false
         let total = max(session.duration, Double(song.duration ?? 0))
@@ -2511,6 +2514,7 @@ final class AudioPlayer: ObservableObject {
         currentAnimatedArtwork = nil
         currentLiveArtwork = nil
         hasActivePlaybackSession = true
+        currentLockScreenLyric = nil
         currentSong = song
         currentSongStartedAt = Date()
         isPlaying = true
@@ -2816,6 +2820,7 @@ final class AudioPlayer: ObservableObject {
         currentAnimatedArtwork = nil
         currentLiveArtwork = nil
         hasActivePlaybackSession = true
+        currentLockScreenLyric = nil
         currentSong = song
         let incomingTime = queuedItem.currentTime().seconds
         let startedOffset = incomingTime.isFinite ? max(0, incomingTime) : 0
@@ -3402,6 +3407,7 @@ final class AudioPlayer: ObservableObject {
         currentAnimatedArtwork = nil
         currentLiveArtwork = nil
         hasActivePlaybackSession = true
+        currentLockScreenLyric = nil
         currentSong = nextSong
         let incomingTime = nextItem.currentTime().seconds
         let offset = incomingTime.isFinite ? max(0, incomingTime) : 0
@@ -4294,14 +4300,36 @@ final class AudioPlayer: ObservableObject {
 
     // MARK: - Now Playing
 
+    func setLockScreenLyric(_ lyric: String?) {
+        let normalized = lyric?
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+            .joined(separator: " ")
+        let value = (normalized?.isEmpty == false) ? normalized : nil
+        guard currentLockScreenLyric != value else { return }
+        currentLockScreenLyric = value
+        updateNowPlaying()
+    }
+
     private func updateNowPlaying() {
         guard let song = currentSong else {
             MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
             return
         }
+        let displayTitle: String
+        let displayArtist: String
+        if let lyric = currentLockScreenLyric, !lyric.isEmpty {
+            displayTitle = lyric
+            let artistName = song.artist?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            displayArtist = artistName.isEmpty ? song.title : "\(song.title) - \(artistName)"
+        } else {
+            displayTitle = song.title
+            displayArtist = song.artist ?? ""
+        }
         var info: [String: Any] = [
-            MPMediaItemPropertyTitle: song.title,
-            MPMediaItemPropertyArtist: song.artist ?? "",
+            MPMediaItemPropertyTitle: displayTitle,
+            MPMediaItemPropertyArtist: displayArtist,
             MPMediaItemPropertyAlbumTitle: song.album ?? "",
             MPNowPlayingInfoPropertyPlaybackRate: isPlaying ? 1.0 : 0.0,
             MPNowPlayingInfoPropertyElapsedPlaybackTime: currentTime,
