@@ -110,8 +110,8 @@ final class CarPlayController: NSObject {
 
         guard let client else {
             let placeholder = AppState.shared.phase == .login
-                ? messageSection("Open Volta on your iPhone to sign in")
-                : messageSection("Loading…")
+                ? messageSection("请在 iPhone 上打开 Volta 登录")
+                : messageSection("加载中…")
             recentlyPlayedTemplate?.updateSections([placeholder])
             playlistsTemplate?.updateSections([placeholder])
             albumsTemplate?.updateSections([placeholder])
@@ -131,8 +131,16 @@ final class CarPlayController: NSObject {
             (try? await client.newestAlbums(size: Self.maxRows)) ?? []
         }
         load(into: playlistsTemplate) { [weak self] in
+            guard let self else { return [] }
+            let favItem = CPListItem(text: "我的收藏", detailText: "已收藏的歌曲")
+            favItem.accessoryType = .disclosureIndicator
+            favItem.setImage(UIImage(systemName: "heart.fill"))
+            favItem.handler = { [weak self] _, completion in
+                self?.openFavorites()
+                completion()
+            }
             let playlists = Array(((try? await client.playlists()) ?? []).prefix(Self.maxRows))
-            return self?.playlistItems(playlists) ?? []
+            return [favItem] + self.playlistItems(playlists)
         }
         load(into: artistsTemplate) { [weak self] in
             let artists = Array(((try? await client.artists()) ?? []).prefix(Self.maxRows))
@@ -254,6 +262,18 @@ final class CarPlayController: NSObject {
         }
     }
 
+    private func openFavorites() {
+        pushList(title: "我的收藏") { [weak self] in
+            guard let self, let client = self.client else { return [] }
+            let vm = LibraryViewModel()
+            await vm.load(client: client)
+            let songs = vm.filteredSongs.filter {
+                self.audioPlayer?.isStarred($0.id) == true || $0.starred != nil
+            }
+            return self.songItems(songs, source: "我的收藏", album: nil, playlist: nil)
+        }
+    }
+
     // MARK: - Playback
 
     private func play(_ songs: [Song], startIndex: Int, source: String, album: Album?, playlist: Playlist?) {
@@ -347,7 +367,7 @@ final class CarPlayController: NSObject {
     }
 
     private func loadingSection() -> CPListSection {
-        messageSection("Loading…")
+        messageSection("加载中…")
     }
 
     private func emptySection() -> CPListSection {
@@ -377,8 +397,8 @@ extension CarPlayController: @MainActor CPNowPlayingTemplateObserver {
             }
             return item
         }
-        let section = items.isEmpty ? messageSection("Nothing queued") : CPListSection(items: items)
-        let list = CPListTemplate(title: "Up Next", sections: [section])
+        let section = items.isEmpty ? messageSection("播放队列为空") : CPListSection(items: items)
+        let list = CPListTemplate(title: "待播清单", sections: [section])
         interfaceController?.pushTemplate(list, animated: true, completion: nil)
     }
 
