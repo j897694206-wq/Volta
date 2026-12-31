@@ -77,20 +77,19 @@ final class CarPlayController: NSObject {
     // MARK: - Root
 
     private func buildRootTabBar() {
-        let initial = [loadingSection()]
-        let recent = CPListTemplate(title: L(.home_recently_played), sections: initial)
+        let recent = CPListTemplate(title: L(.home_recently_played), sections: [loadingSection()])
         recent.tabTitle = L(.home_recently_played)
         recent.tabImage = UIImage(systemName: "clock")
 
-        let playlists = CPListTemplate(title: L(.tab_playlists), sections: initial)
+        let playlists = CPListTemplate(title: L(.tab_playlists), sections: [loadingSection()])
         playlists.tabTitle = L(.tab_playlists)
         playlists.tabImage = UIImage(systemName: "music.note.list")
 
-        let albums = CPListTemplate(title: L(.home_recently_added), sections: initial)
+        let albums = CPListTemplate(title: L(.home_recently_added), sections: [loadingSection()])
         albums.tabTitle = L(.home_recently_added)
         albums.tabImage = UIImage(systemName: "square.stack")
 
-        let artists = CPListTemplate(title: L(.home_artists), sections: initial)
+        let artists = CPListTemplate(title: L(.home_artists), sections: [loadingSection()])
         artists.tabTitle = L(.home_artists)
         artists.tabImage = UIImage(systemName: "music.mic")
 
@@ -100,6 +99,7 @@ final class CarPlayController: NSObject {
         artistsTemplate = artists
 
         let tabBar = CPTabBarTemplate(templates: [recent, playlists, albums, artists])
+        AppLogger.shared.log("CarPlay calling setRootTemplate (v3)", category: .ui)
         interfaceController?.setRootTemplate(tabBar, animated: false) { [weak self] success, error in
             Task { @MainActor in
                 let errMsg = error?.localizedDescription ?? "none"
@@ -115,13 +115,13 @@ final class CarPlayController: NSObject {
         guard interfaceController != nil else { return }
 
         guard let client else {
-            let placeholder = AppState.shared.phase == .login
-                ? messageSection("请在 iPhone 上打开 Volta 登录")
-                : messageSection("加载中…")
-            recentlyPlayedTemplate?.updateSections([placeholder])
-            playlistsTemplate?.updateSections([placeholder])
-            albumsTemplate?.updateSections([placeholder])
-            artistsTemplate?.updateSections([placeholder])
+            let msg = AppState.shared.phase == .login
+                ? "请在 iPhone 上打开 Volta 登录"
+                : "加载中…"
+            recentlyPlayedTemplate?.updateSections([messageSection(msg)])
+            playlistsTemplate?.updateSections([messageSection(msg)])
+            albumsTemplate?.updateSections([messageSection(msg)])
+            artistsTemplate?.updateSections([messageSection(msg)])
             return
         }
 
