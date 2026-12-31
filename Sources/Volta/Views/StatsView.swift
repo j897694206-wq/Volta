@@ -2,8 +2,8 @@ import SwiftUI
 import Charts
 
 enum StatsTab: String, CaseIterable, Identifiable {
-    case listening = "Listening"
-    case library = "Library"
+    case listening = "收听"
+    case library = "音乐库"
     var id: String { rawValue }
     var icon: String { self == .listening ? "headphones" : "music.note.house" }
 }
@@ -101,7 +101,7 @@ struct StatsView: View {
 
     private var statsHeader: some View {
         HStack(spacing: 10) {
-            Text("Stats")
+            Text("统计")
                 .font(.largeTitle.bold())
                 .foregroundStyle(Theme.primaryText)
 
@@ -148,7 +148,7 @@ struct StatsView: View {
                     Button {
                         withAnimation(.spring(response: 0.3, dampingFraction: 0.75)) { vm.period = p }
                     } label: {
-                        Text(p.rawValue)
+                        Text(localizedPeriodName(p.rawValue))
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(vm.period == p ? Theme.background : Theme.primaryText)
                             .padding(.horizontal, 14).padding(.vertical, 7)
@@ -265,7 +265,7 @@ func statsGrid2(pad: CGFloat = 20, @ViewBuilder content: () -> some View) -> som
 
 func formatHoursMinutes(_ seconds: Int) -> (String, String) {
     let h = seconds / 3600; let m = (seconds % 3600) / 60
-    return (h > 0 ? "\(h) hr" : "\(m) min", h > 0 ? "\(m) min" : "")
+    return (h > 0 ? "\(h) 小时" : "\(m) 分钟", h > 0 ? "\(m) 分钟" : "")
 }
 
 func formatDuration(_ seconds: Int) -> String {
@@ -362,19 +362,19 @@ struct AllTimeStatsSection: View {
             // stat grid
             statsGrid2 {
                 let (listenVal, listenSub) = formatHoursMinutes(vm.totalSeconds)
-                StatCard(label: "Total Plays", value: "\(vm.totalPlays)")
-                StatCard(label: "Listening Time", value: listenVal, sub: listenSub.isEmpty ? nil : listenSub)
-                StatCard(label: "Unique Songs", value: "\(vm.uniqueSongs)")
-                StatCard(label: "Unique Albums", value: "\(vm.uniqueAlbums)")
-                StatCard(label: "Unique Artists", value: "\(vm.uniqueArtists)")
-                StatCard(label: "Avg Plays/Day", value: String(format: "%.1f", vm.avgPlaysPerDay), sub: "\(vm.periodDays) days")
-                StatCard(label: "Top Genre", value: vm.topGenre)
-                StatCard(label: "Current Streak", value: "\(vm.streak)d", sub: "Best: \(vm.longestStreak)d")
+                StatCard(label: "总播放次数", value: "\(vm.totalPlays)")
+                StatCard(label: "收听时长", value: listenVal, sub: listenSub.isEmpty ? nil : listenSub)
+                StatCard(label: "不重复歌曲", value: "\(vm.uniqueSongs)")
+                StatCard(label: "不重复专辑", value: "\(vm.uniqueAlbums)")
+                StatCard(label: "不重复艺人", value: "\(vm.uniqueArtists)")
+                StatCard(label: "日均播放", value: String(format: "%.1f", vm.avgPlaysPerDay), sub: "\(vm.periodDays) 天")
+                StatCard(label: "最常听流派", value: vm.topGenre)
+                StatCard(label: "当前连续", value: "\(vm.streak) 天", sub: "最高：\(vm.longestStreak) 天")
             }
 
             // charts
             if !vm.hourlyData.isEmpty {
-                ChartCard(title: "Time of Day") {
+                ChartCard(title: "时段分布") {
                     Chart(vm.hourlyData) { b in
                         BarMark(x: .value("Hour", b.id), y: .value("Plays", b.count))
                             .foregroundStyle(Theme.accent.gradient)
@@ -388,7 +388,7 @@ struct AllTimeStatsSection: View {
             }
 
             if !vm.dayOfWeekData.isEmpty {
-                ChartCard(title: "Day of Week") {
+                ChartCard(title: "星期分布") {
                     Chart(vm.dayOfWeekData) { b in
                         BarMark(x: .value("Day", b.label), y: .value("Plays", b.count))
                             .foregroundStyle(Theme.accent.gradient)
@@ -397,14 +397,14 @@ struct AllTimeStatsSection: View {
             }
 
             if !vm.genreData.isEmpty {
-                ChartCard(title: "Genre Breakdown") {
+                ChartCard(title: "流派分布") {
                     GenreBreakdownChart(data: vm.genreData)
                 }
             }
 
-            topSection(title: "Top Songs", entries: vm.topSongs, limit: 10)
-            topSection(title: "Top Artists", entries: vm.topArtists, limit: 10)
-            topSection(title: "Top Albums", entries: vm.topAlbums, limit: 10)
+            topSection(title: "最常听歌曲", entries: vm.topSongs, limit: 10)
+            topSection(title: "最常听艺人", entries: vm.topArtists, limit: 10)
+            topSection(title: "最常听专辑", entries: vm.topAlbums, limit: 10)
         }
     }
 
@@ -427,19 +427,19 @@ struct DailyStatsSection: View {
     var body: some View {
         VStack(spacing: 24) {
             statsGrid2 {
-                StatCard(label: "Total Plays", value: "\(vm.totalPlays)")
+                StatCard(label: "总播放次数", value: "\(vm.totalPlays)")
                 let (v, s) = formatHoursMinutes(vm.totalSeconds)
-                StatCard(label: "Listen Time", value: v, sub: s.isEmpty ? nil : s)
-                StatCard(label: "Unique Songs", value: "\(vm.uniqueSongs)")
-                StatCard(label: "Unique Artists", value: "\(vm.uniqueArtists)")
-                StatCard(label: "Unique Albums", value: "\(vm.uniqueAlbums)")
-                StatCard(label: "Sessions", value: "\(vm.sessions)")
-                StatCard(label: "Avg Track Length", value: formatDuration(Int(vm.avgTrackLength)))
-                StatCard(label: "Longest Session", value: formatDuration(vm.longestSession))
+                StatCard(label: "收听时长", value: v, sub: s.isEmpty ? nil : s)
+                StatCard(label: "不重复歌曲", value: "\(vm.uniqueSongs)")
+                StatCard(label: "不重复艺人", value: "\(vm.uniqueArtists)")
+                StatCard(label: "不重复专辑", value: "\(vm.uniqueAlbums)")
+                StatCard(label: "收听次数", value: "\(vm.sessions)")
+                StatCard(label: "平均曲目时长", value: formatDuration(Int(vm.avgTrackLength)))
+                StatCard(label: "最长单次收听", value: formatDuration(vm.longestSession))
             }
 
             if !vm.hourlyData.isEmpty {
-                ChartCard(title: "Plays by Hour") {
+                ChartCard(title: "每小时播放") {
                     Chart(vm.hourlyData) { b in
                         BarMark(x: .value("Hour", b.id), y: .value("Plays", b.count))
                             .foregroundStyle(Theme.accent.gradient)
@@ -448,14 +448,14 @@ struct DailyStatsSection: View {
             }
 
             if !vm.genreData.isEmpty {
-                ChartCard(title: "Genre Breakdown") {
+                ChartCard(title: "流派分布") {
                     GenreBreakdownChart(data: vm.genreData)
                 }
             }
 
-            topSection(title: "Top Songs", entries: vm.topSongs, limit: 10)
-            topSection(title: "Top Artists", entries: vm.topArtists, limit: 10)
-            topSection(title: "Top Albums", entries: vm.topAlbums, limit: 10)
+            topSection(title: "最常听歌曲", entries: vm.topSongs, limit: 10)
+            topSection(title: "最常听艺人", entries: vm.topArtists, limit: 10)
+            topSection(title: "最常听专辑", entries: vm.topAlbums, limit: 10)
         }
     }
 
@@ -478,17 +478,17 @@ struct WeeklyStatsSection: View {
     var body: some View {
         VStack(spacing: 24) {
             statsGrid2 {
-                StatCard(label: "Tracks Played", value: "\(vm.totalPlays)")
+                StatCard(label: "播放曲目数", value: "\(vm.totalPlays)")
                 let (v, s) = formatHoursMinutes(vm.totalSeconds)
-                StatCard(label: "Listening Time", value: v, sub: s.isEmpty ? nil : s)
-                StatCard(label: "Unique Songs", value: "\(vm.uniqueSongs)")
-                StatCard(label: "Unique Artists", value: "\(vm.uniqueArtists)")
-                StatCard(label: "Unique Albums", value: "\(vm.uniqueAlbums)")
-                StatCard(label: "Avg Tracks/Day", value: String(format: "%.1f", vm.avgTracksPerDay))
+                StatCard(label: "收听时长", value: v, sub: s.isEmpty ? nil : s)
+                StatCard(label: "不重复歌曲", value: "\(vm.uniqueSongs)")
+                StatCard(label: "不重复艺人", value: "\(vm.uniqueArtists)")
+                StatCard(label: "不重复专辑", value: "\(vm.uniqueAlbums)")
+                StatCard(label: "日均曲目", value: String(format: "%.1f", vm.avgTracksPerDay))
             }
 
             if !vm.dailyData.isEmpty {
-                ChartCard(title: "Daily Listening") {
+                ChartCard(title: "每日收听") {
                     Chart(vm.dailyData) { b in
                         BarMark(x: .value("Day", b.date, unit: .day), y: .value("Plays", b.count))
                             .foregroundStyle(Theme.accent.gradient)
@@ -498,13 +498,13 @@ struct WeeklyStatsSection: View {
             }
 
             if !vm.genreData.isEmpty {
-                ChartCard(title: "Genre Breakdown") {
+                ChartCard(title: "流派分布") {
                     GenreBreakdownChart(data: vm.genreData)
                 }
             }
 
             if !vm.dailyData.isEmpty {
-                ChartCard(title: "Daily Listen Time (min)") {
+                ChartCard(title: "每日收听时长（分钟）") {
                     Chart(vm.dailyData) { b in
                         BarMark(x: .value("Day", b.date, unit: .day), y: .value("Minutes", b.minutes))
                             .foregroundStyle(Theme.accent.opacity(0.7).gradient)
@@ -514,7 +514,7 @@ struct WeeklyStatsSection: View {
             }
 
             if !vm.hourlyData.isEmpty {
-                ChartCard(title: "Hourly Activity") {
+                ChartCard(title: "每小时活跃度") {
                     Chart(vm.hourlyData) { b in
                         LineMark(x: .value("Hour", b.id), y: .value("Plays", b.count))
                             .foregroundStyle(Theme.accent)
@@ -524,9 +524,9 @@ struct WeeklyStatsSection: View {
                 }
             }
 
-            topSection(title: "Top Songs", entries: vm.topSongs, limit: 10)
-            topSection(title: "Top Artists", entries: vm.topArtists, limit: 10)
-            topSection(title: "Top Albums", entries: vm.topAlbums, limit: 10)
+            topSection(title: "最常听歌曲", entries: vm.topSongs, limit: 10)
+            topSection(title: "最常听艺人", entries: vm.topArtists, limit: 10)
+            topSection(title: "最常听专辑", entries: vm.topAlbums, limit: 10)
         }
     }
 
@@ -549,18 +549,18 @@ struct MonthlyStatsSection: View {
     var body: some View {
         VStack(spacing: 24) {
             statsGrid2 {
-                StatCard(label: "Tracks Played", value: "\(vm.totalPlays)")
+                StatCard(label: "播放曲目数", value: "\(vm.totalPlays)")
                 let (v, s) = formatHoursMinutes(vm.totalSeconds)
-                StatCard(label: "Listening Time", value: v, sub: s.isEmpty ? nil : s)
-                StatCard(label: "Unique Albums", value: "\(vm.uniqueAlbums)")
-                StatCard(label: "Unique Artists", value: "\(vm.uniqueArtists)")
-                StatCard(label: "Avg Tracks/Day", value: String(format: "%.1f", vm.avgTracksPerDay))
-                StatCard(label: "Avg Listen/Day", value: String(format: "%.0f min", vm.avgListenPerDay))
-                StatCard(label: "Best Streak", value: "\(vm.streak) days")
+                StatCard(label: "收听时长", value: v, sub: s.isEmpty ? nil : s)
+                StatCard(label: "不重复专辑", value: "\(vm.uniqueAlbums)")
+                StatCard(label: "不重复艺人", value: "\(vm.uniqueArtists)")
+                StatCard(label: "日均曲目", value: String(format: "%.1f", vm.avgTracksPerDay))
+                StatCard(label: "日均收听", value: String(format: "%.0f 分钟", vm.avgListenPerDay))
+                StatCard(label: "最长连续", value: "\(vm.streak) 天")
             }
 
             if !vm.dailyData.isEmpty {
-                ChartCard(title: "Daily Activity") {
+                ChartCard(title: "每日活跃度") {
                     Chart(vm.dailyData) { b in
                         BarMark(x: .value("Day", b.date, unit: .day), y: .value("Plays", b.count))
                             .foregroundStyle(Theme.accent.gradient)
@@ -570,13 +570,13 @@ struct MonthlyStatsSection: View {
             }
 
             if !vm.genreData.isEmpty {
-                ChartCard(title: "Genre Breakdown") {
+                ChartCard(title: "流派分布") {
                     GenreBreakdownChart(data: vm.genreData)
                 }
             }
 
             if !vm.dailyData.isEmpty {
-                ChartCard(title: "Daily Listen Time (min)") {
+                ChartCard(title: "每日收听时长（分钟）") {
                     Chart(vm.dailyData) { b in
                         BarMark(x: .value("Day", b.date, unit: .day), y: .value("Minutes", b.minutes))
                             .foregroundStyle(Theme.accent.opacity(0.7).gradient)
@@ -584,9 +584,9 @@ struct MonthlyStatsSection: View {
                 }
             }
 
-            topSection(title: "Top Songs", entries: vm.topSongs, limit: 10)
-            topSection(title: "Top Artists", entries: vm.topArtists, limit: 10)
-            topSection(title: "Top Albums", entries: vm.topAlbums, limit: 10)
+            topSection(title: "最常听歌曲", entries: vm.topSongs, limit: 10)
+            topSection(title: "最常听艺人", entries: vm.topArtists, limit: 10)
+            topSection(title: "最常听专辑", entries: vm.topAlbums, limit: 10)
         }
     }
 
@@ -609,27 +609,27 @@ struct YearlyStatsSection: View {
     var body: some View {
         VStack(spacing: 24) {
             statsGrid2 {
-                StatCard(label: "Tracks Played", value: "\(vm.totalPlays)")
+                StatCard(label: "播放曲目数", value: "\(vm.totalPlays)")
                 let (v, s) = formatHoursMinutes(vm.totalSeconds)
-                StatCard(label: "Listening Time", value: v, sub: s.isEmpty ? nil : s)
-                StatCard(label: "Unique Albums", value: "\(vm.uniqueAlbums)")
-                StatCard(label: "Unique Artists", value: "\(vm.uniqueArtists)")
-                StatCard(label: "Unique Songs", value: "\(vm.uniqueSongs)")
-                StatCard(label: "Active Days", value: "\(vm.activeDays)", sub: "\(Int(Double(vm.activeDays)/3.65))% of year")
-                StatCard(label: "Best Month", value: vm.bestMonth, sub: "\(vm.bestMonthCount) plays")
-                StatCard(label: "Avg Tracks/Month", value: String(format: "%.0f", vm.avgTracksPerMonth))
-                StatCard(label: "Best Streak", value: "\(vm.longestStreak)d")
+                StatCard(label: "收听时长", value: v, sub: s.isEmpty ? nil : s)
+                StatCard(label: "不重复专辑", value: "\(vm.uniqueAlbums)")
+                StatCard(label: "不重复艺人", value: "\(vm.uniqueArtists)")
+                StatCard(label: "不重复歌曲", value: "\(vm.uniqueSongs)")
+                StatCard(label: "活跃天数", value: "\(vm.activeDays)", sub: "占全年 \(Int(Double(vm.activeDays)/3.65))%")
+                StatCard(label: "最佳月份", value: vm.bestMonth, sub: "\(vm.bestMonthCount) 次播放")
+                StatCard(label: "月均曲目", value: String(format: "%.0f", vm.avgTracksPerMonth))
+                StatCard(label: "最长连续", value: "\(vm.longestStreak) 天")
             }
 
             if !vm.monthlyData.isEmpty {
-                ChartCard(title: "Monthly Plays") {
+                ChartCard(title: "每月播放") {
                     Chart(vm.monthlyData) { b in
                         BarMark(x: .value("Month", b.label), y: .value("Plays", b.count))
                             .foregroundStyle(Theme.accent.gradient)
                     }
                 }
 
-                ChartCard(title: "Monthly Listen Time (min)") {
+                ChartCard(title: "每月收听时长（分钟）") {
                     Chart(vm.monthlyData) { b in
                         BarMark(x: .value("Month", b.label), y: .value("Minutes", b.minutes))
                             .foregroundStyle(Theme.accent.opacity(0.7).gradient)
@@ -638,7 +638,7 @@ struct YearlyStatsSection: View {
             }
 
             if !vm.dayOfWeekData.isEmpty {
-                ChartCard(title: "Day of Week Activity") {
+                ChartCard(title: "星期活跃度") {
                     Chart(vm.dayOfWeekData) { b in
                         BarMark(x: .value("Day", b.label), y: .value("Plays", b.count))
                             .foregroundStyle(Theme.accent.gradient)
@@ -647,7 +647,7 @@ struct YearlyStatsSection: View {
             }
 
             if !vm.hourlyData.isEmpty {
-                ChartCard(title: "Time of Day Activity") {
+                ChartCard(title: "时段活跃度") {
                     Chart(vm.hourlyData) { b in
                         LineMark(x: .value("Hour", b.id), y: .value("Plays", b.count))
                             .foregroundStyle(Theme.accent)
@@ -658,11 +658,11 @@ struct YearlyStatsSection: View {
             }
 
             if !vm.genreData.isEmpty {
-                ChartCard(title: "Genre Breakdown") {
+                ChartCard(title: "流派分布") {
                     GenreBreakdownChart(data: vm.genreData)
                 }
 
-                ChartCard(title: "Genre Play Count") {
+                ChartCard(title: "流派播放次数") {
                     Chart(vm.genreData) { b in
                         BarMark(x: .value("Count", b.count), y: .value("Genre", b.genre))
                             .foregroundStyle(Theme.accent.gradient)
@@ -670,9 +670,9 @@ struct YearlyStatsSection: View {
                 }
             }
 
-            topSection(title: "Top Songs", entries: vm.topSongs, limit: 15)
-            topSection(title: "Top Artists", entries: vm.topArtists, limit: 15)
-            topSection(title: "Top Albums", entries: vm.topAlbums, limit: 15)
+            topSection(title: "最常听歌曲", entries: vm.topSongs, limit: 15)
+            topSection(title: "最常听艺人", entries: vm.topArtists, limit: 15)
+            topSection(title: "最常听专辑", entries: vm.topAlbums, limit: 15)
         }
     }
 
@@ -684,5 +684,16 @@ struct YearlyStatsSection: View {
                 Divider().background(Theme.secondaryText.opacity(0.1)).padding(.leading, 72)
             }
         }
+    }
+}
+
+private func localizedPeriodName(_ raw: String) -> String {
+    switch raw {
+    case "All Time": return "全部"
+    case "Daily": return "按日"
+    case "Weekly": return "按周"
+    case "Monthly": return "按月"
+    case "Yearly": return "按年"
+    default: return raw
     }
 }
